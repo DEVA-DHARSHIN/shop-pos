@@ -2,10 +2,7 @@ import { useEffect, useState } from 'react';
 import { HashRouter, Routes, Route, Link } from 'react-router-dom';
 import { supabase } from './lib/supabaseClient';
 import Login from './pages/Login';
-
-function Home() {
-  return <p>Logged in. Screens will appear here.</p>;
-}
+import Products from './pages/Products';
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -25,12 +22,13 @@ export default function App() {
 
   return (
     <HashRouter>
-      <nav style={{ display: 'flex', gap: 12, padding: 8 }}>
-        <Link to="/">Home</Link>
-        <button onClick={() => supabase.auth.signOut()}>Logout</button>
+      <nav className="nav">
+        <Link to="/">Products</Link>
+        <span className="spacer" />
+        <button className="secondary" onClick={() => supabase.auth.signOut()}>Logout</button>
       </nav>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Products />} />
       </Routes>
     </HashRouter>
   );

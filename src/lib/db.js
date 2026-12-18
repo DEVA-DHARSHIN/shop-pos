@@ -8,9 +8,10 @@ const check = ({ data, error }) => {
 export const db = {
   getProducts: async (search = '') => {
     let q = supabase.from('products').select('*').order('name');
-    if (search) {
+    const term = search.replace(/[,()%*]/g, ' ').trim();
+    if (term) {
       q = q.or(
-        `name.ilike.%${search}%,part_no.ilike.%${search}%,brand.ilike.%${search}%,vehicle_model.ilike.%${search}%`
+        `name.ilike.%${term}%,part_no.ilike.%${term}%,brand.ilike.%${term}%,vehicle_model.ilike.%${term}%`
       );
     }
     return check(await q);

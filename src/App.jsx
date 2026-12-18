@@ -3,6 +3,7 @@ import { HashRouter, Routes, Route, Link } from 'react-router-dom';
 import { supabase } from './lib/supabaseClient';
 import Login from './pages/Login';
 import Products from './pages/Products';
+import ImportProducts from './pages/ImportProducts';
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -24,11 +25,13 @@ export default function App() {
     <HashRouter>
       <nav className="nav">
         <Link to="/">Products</Link>
+        <Link to="/import">Import</Link>
         <span className="spacer" />
         <button className="secondary" onClick={() => supabase.auth.signOut()}>Logout</button>
       </nav>
       <Routes>
         <Route path="/" element={<Products />} />
+        <Route path="/import" element={<ImportProducts />} />
       </Routes>
     </HashRouter>
   );

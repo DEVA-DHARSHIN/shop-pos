@@ -23,6 +23,12 @@ export const db = {
     const all = check(await supabase.from('products').select('*'));
     return all.filter((p) => p.stock <= p.low_stock_limit);
   },
+  importProducts: async (rows) => {
+    for (let i = 0; i < rows.length; i += 500) {
+      const chunk = rows.slice(i, i + 500);
+      check(await supabase.from('products').upsert(chunk, { onConflict: 'part_no' }));
+    }
+  },
   createSale: async ({ customerId = null, discount = 0, paid = 0, mode = 'cash', items }) =>
     check(
       await supabase.rpc('create_sale', {

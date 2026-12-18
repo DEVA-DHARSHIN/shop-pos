@@ -30,6 +30,7 @@ export default function Products() {
   const [form, setForm] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [sort, setSort] = useState({ key: 'name', dir: 'asc' });
 
   const load = useCallback(async (term) => {
     try {
@@ -127,7 +128,28 @@ export default function Products() {
 
   const isLow = (p) => p.stock <= p.low_stock_limit;
   const lowCount = products.filter(isLow).length;
-  const shown = lowOnly ? products.filter(isLow) : products;
+
+  const toggleSort = (key) =>
+    setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'asc' }));
+
+  const shown = [...(lowOnly ? products.filter(isLow) : products)].sort((a, b) => {
+    const x = a[sort.key] ?? '';
+    const y = b[sort.key] ?? '';
+    const r =
+      typeof x === 'number' && typeof y === 'number'
+        ? x - y
+        : String(x).localeCompare(String(y), undefined, { numeric: true });
+    return sort.dir === 'asc' ? r : -r;
+  });
+
+  const th = (key, label) => (
+    <th className="sortable" onClick={() => toggleSort(key)}>
+      {label}{sort.key === key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ''}
+    </th>
+  );
+
+  const totalUnits = products.reduce((s, p) => s + p.stock, 0);
+  const stockValue = products.reduce((s, p) => s + p.stock * p.buy_price, 0);
 
   return (
     <div className="page">
@@ -147,9 +169,12 @@ export default function Products() {
         <button onClick={openAdd}>+ Add product</button>
       </div>
 
-      <p className="muted">
-        {products.length} products shown · <b className={lowCount ? 'warn' : ''}>{lowCount} low stock</b>
-      </p>
+      <div className="cards">
+        <div className="stat"><span>Products</span><b>{products.length}</b></div>
+        <div className="stat"><span>Total units</span><b>{totalUnits}</b></div>
+        <div className="stat"><span>Stock value (buy)</span><b>{money(Math.round(stockValue))}</b></div>
+        <div className="stat"><span>Low stock</span><b className={lowCount ? 'warn' : ''}>{lowCount}</b></div>
+      </div>
 
       {error && <p className="error">{error}</p>}
 
@@ -186,8 +211,8 @@ export default function Products() {
           <table>
             <thead>
               <tr>
-                <th>Part No</th><th>Name</th><th>Brand</th><th>Vehicle</th>
-                <th>Buy</th><th>Sell</th><th>Stock</th><th></th>
+                {th('part_no', 'Part No')}{th('name', 'Name')}{th('brand', 'Brand')}{th('vehicle_model', 'Vehicle')}
+                {th('buy_price', 'Buy')}{th('sell_price', 'Sell')}{th('stock', 'Stock')}<th></th>
               </tr>
             </thead>
             <tbody>

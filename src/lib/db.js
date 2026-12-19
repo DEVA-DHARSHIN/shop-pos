@@ -41,4 +41,18 @@ export const db = {
     ),
   getSale: async (id) =>
     check(await supabase.from('sales').select('*, sale_items(*)').eq('id', id).single()),
+  getSales: async ({ from, to, billNo } = {}) => {
+    let q = supabase
+      .from('sales')
+      .select('*')
+      .order('sale_date', { ascending: false })
+      .limit(500);
+    if (billNo) {
+      q = q.eq('bill_no', Number(billNo));
+    } else {
+      if (from) q = q.gte('sale_date', from);
+      if (to) q = q.lte('sale_date', to);
+    }
+    return check(await q);
+  },
 };

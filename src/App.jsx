@@ -5,6 +5,7 @@ import Login from './pages/Login';
 import Billing from './pages/Billing';
 import Products from './pages/Products';
 import ImportProducts from './pages/ImportProducts';
+import Bills from './pages/Bills';
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -26,6 +27,7 @@ export default function App() {
     <HashRouter>
       <nav className="nav">
         <Link to="/">Billing</Link>
+        <Link to="/bills">Bills</Link>
         <Link to="/products">Products</Link>
         <Link to="/import">Import</Link>
         <span className="spacer" />
@@ -33,6 +35,7 @@ export default function App() {
       </nav>
       <Routes>
         <Route path="/" element={<Billing />} />
+        <Route path="/bills" element={<Bills />} />
         <Route path="/products" element={<Products />} />
         <Route path="/import" element={<ImportProducts />} />
       </Routes>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { db } from '../lib/db';
+import InvoiceView from '../components/InvoiceView';
 
 const money = (n) =>
   '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -141,13 +142,12 @@ export default function Billing() {
       {error && <p className="error">{error}</p>}
 
       {done && (
-        <div className="card success">
-          <h3>Bill #{done.bill_no} saved</h3>
-          <p>
-            {done.sale_items.length} item(s) · Total <b>{money(done.total)}</b> · {done.payment_mode.toUpperCase()}
-          </p>
-          <button onClick={() => setDone(null)}>New bill</button>
-        </div>
+        <InvoiceView
+          sale={done}
+          title={`Bill #${done.bill_no} saved`}
+          onClose={() => setDone(null)}
+          closeLabel="New bill"
+        />
       )}
 
       <div className="bill-layout">

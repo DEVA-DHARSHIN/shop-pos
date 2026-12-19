@@ -39,4 +39,6 @@ export const db = {
         p_items: items,
       })
     ),
+  getSale: async (id) =>
+    check(await supabase.from('sales').select('*, sale_items(*)').eq('id', id).single()),
 };

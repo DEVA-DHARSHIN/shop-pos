@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { db } from '../lib/db';
 import InvoiceView from '../components/InvoiceView';
+import CustomerPicker from '../components/CustomerPicker';
 
 const money = (n) =>
   '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -12,11 +13,12 @@ export default function Billing() {
   const [cart, setCart] = useState([]); // [{ product, qty }]
   const [discount, setDiscount] = useState('');
   const [mode, setMode] = useState('cash');
+  const [customer, setCustomer] = useState(null);
+  const [paidInput, setPaidInput] = useState(''); // empty = paid in full
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(null);
 
-  // search with a small delay; ignore old responses
   useEffect(() => {
     let cancelled = false;
     const term = search.trim();
@@ -58,7 +60,6 @@ export default function Billing() {
     );
   };
 
-  // Enter key (also works with a barcode scanner that types the part number + Enter)
   const onSearchKey = async (e) => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
@@ -98,7 +99,7 @@ export default function Billing() {
 
   const removeItem = (id) => setCart(cart.filter((x) => x.product.id !== id));
 
-  // totals (selling price is GST-inclusive, same as the database function)
+  // totals (selling price is GST-inclusive)
   const subtotal = round2(cart.reduce((s, x) => s + Number(x.product.sell_price) * x.qty, 0));
   const gst = round2(
     cart.reduce(
@@ -109,17 +110,24 @@ export default function Billing() {
       0
     )
   );
-  const disc = Math.min(Math.max(Number(discount) || 0, 0), subtotal);
+  const disc = round2(Math.min(Math.max(Number(discount) || 0, 0), subtotal));
   const total = round2(subtotal - disc);
+  const paidNow = paidInput === '' ? total : round2(Math.min(Math.max(Number(paidInput) || 0, 0), total));
+  const due = round2(total - paidNow);
 
   const save = async () => {
     if (!cart.length || saving) return;
     setError('');
+    if (due > 0 && !customer) {
+      setError('Select or add a customer for a credit (udhar) bill.');
+      return;
+    }
     setSaving(true);
     try {
       const id = await db.createSale({
+        customerId: customer ? customer.id : null,
         discount: disc,
-        paid: total,
+        paid: paidNow,
         mode,
         items: cart.map((x) => ({ product_id: x.product.id, qty: x.qty })),
       });
@@ -127,6 +135,8 @@ export default function Billing() {
       setDone(sale);
       setCart([]);
       setDiscount('');
+      setPaidInput('');
+      setCustomer(null);
       setSearch('');
       setResults([]);
     } catch (e) {
@@ -221,6 +231,8 @@ export default function Billing() {
           )}
 
           <div className="totals">
+            <CustomerPicker value={customer} onChange={setCustomer} />
+
             <div><span>Subtotal</span><b>{money(subtotal)}</b></div>
             <div>
               <span>Discount (₹)</span>
@@ -235,8 +247,37 @@ export default function Billing() {
             </div>
             <div className="grand"><span>Total</span><b>{money(total)}</b></div>
             <div className="muted"><span>GST included in total</span><span>{money(gst)}</span></div>
+
             <div>
-              <span>Payment</span>
+              <span>Paid now (₹)</span>
+              <input
+                className="qty wide"
+                type="number"
+                min="0"
+                value={paidInput}
+                onChange={(e) => setPaidInput(e.target.value)}
+                placeholder={String(total)}
+              />
+            </div>
+            <div className="row">
+              <button className="secondary" onClick={() => setPaidInput('')}>Full paid</button>
+              <button className="secondary" onClick={() => setPaidInput('0')}>All credit</button>
+            </div>
+            {due > 0 && (
+              <div className="warn">
+                <span>Balance due (udhar)</span>
+                <b>{money(due)}</b>
+              </div>
+            )}
+            {due > 0 && customer && (
+              <div className="muted">
+                <span>New balance of {customer.name}</span>
+                <span>{money(Number(customer.balance) + due)}</span>
+              </div>
+            )}
+
+            <div>
+              <span>Payment mode</span>
               <select value={mode} onChange={(e) => setMode(e.target.value)}>
                 <option value="cash">Cash</option>
                 <option value="upi">UPI</option>

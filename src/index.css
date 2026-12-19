@@ -77,3 +77,10 @@ button.big { width: 100%; padding: 14px; font-size: 17px; background: #16a34a; }
   .invoice { border: 0; margin: 0 auto; padding: 0; max-width: none; }
   .invoice.receipt { max-width: 72mm; margin: 0; }
 }
+.chip { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 8px; padding: 8px 10px; }
+.row.spread { justify-content: space-between; align-items: flex-start; }
+.bigtext { font-size: 26px; font-weight: 700; }
+.right { text-align: right; }
+.inv-cust { margin: 4px 0 8px; }
+.inv-due { display: flex; justify-content: space-between; font-weight: 700; padding: 2px 6px; }
+h4 { margin: 16px 0 6px; }

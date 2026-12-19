@@ -83,16 +83,20 @@ export default function Bills() {
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th>Bill</th><th>Date & time</th><th>Payment</th><th>Total</th><th></th></tr>
+                <tr><th>Bill</th><th>Date & time</th><th>Customer</th><th>Payment</th><th>Total</th><th>Due</th><th></th></tr>
             </thead>
             <tbody>
               {sales.map((s) => (
                 <tr key={s.id}>
-                  <td>#{s.bill_no}</td>
-                  <td>{new Date(s.sale_date).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
-                  <td>{s.payment_mode.toUpperCase()}</td>
-                  <td>{money(s.total)}</td>
-                  <td><button onClick={() => open(s.id)}>View / Print</button></td>
+                    <td>#{s.bill_no}</td>
+                    <td>{new Date(s.sale_date).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
+                    <td>{s.customers?.name || 'Walk-in'}</td>
+                    <td>{Number(s.paid) === 0 && Number(s.total) > 0 ? 'CREDIT' : s.payment_mode.toUpperCase()}</td>
+                    <td>{money(s.total)}</td>
+                    <td className={Number(s.total) > Number(s.paid) ? 'warn' : ''}>
+                     {Number(s.total) > Number(s.paid) ? money(Number(s.total) - Number(s.paid)) : '-'}
+                    </td>
+                    <td><button onClick={() => open(s.id)}>View / Print</button></td>
                 </tr>
               ))}
             </tbody>

@@ -5,10 +5,13 @@ const check = ({ data, error }) => {
   return data;
 };
 
+const clean = (s) => s.replace(/[,()%*]/g, ' ').trim();
+
 export const db = {
+  // ---------- Products ----------
   getProducts: async (search = '') => {
     let q = supabase.from('products').select('*').order('name');
-    const term = search.replace(/[,()%*]/g, ' ').trim();
+    const term = clean(search);
     if (term) {
       q = q.or(
         `name.ilike.%${term}%,part_no.ilike.%${term}%,brand.ilike.%${term}%,vehicle_model.ilike.%${term}%`
@@ -29,6 +32,8 @@ export const db = {
       check(await supabase.from('products').upsert(chunk, { onConflict: 'part_no' }));
     }
   },
+
+  // ---------- Sales ----------
   createSale: async ({ customerId = null, discount = 0, paid = 0, mode = 'cash', items }) =>
     check(
       await supabase.rpc('create_sale', {
@@ -40,11 +45,17 @@ export const db = {
       })
     ),
   getSale: async (id) =>
-    check(await supabase.from('sales').select('*, sale_items(*)').eq('id', id).single()),
+    check(
+      await supabase
+        .from('sales')
+        .select('*, sale_items(*), customers(name, phone)')
+        .eq('id', id)
+        .single()
+    ),
   getSales: async ({ from, to, billNo } = {}) => {
     let q = supabase
       .from('sales')
-      .select('*')
+      .select('*, customers(name)')
       .order('sale_date', { ascending: false })
       .limit(500);
     if (billNo) {
@@ -55,4 +66,44 @@ export const db = {
     }
     return check(await q);
   },
+
+  // ---------- Customers ----------
+  getCustomers: async (search = '') => {
+    let q = supabase.from('customers').select('*').order('name').limit(500);
+    const term = clean(search);
+    if (term) q = q.or(`name.ilike.%${term}%,phone.ilike.%${term}%`);
+    return check(await q);
+  },
+  getCustomer: async (id) =>
+    check(await supabase.from('customers').select('*').eq('id', id).single()),
+  addCustomer: async (c) => check(await supabase.from('customers').insert(c).select().single()),
+  updateCustomer: async (id, c) =>
+    check(await supabase.from('customers').update(c).eq('id', id).select().single()),
+  deleteCustomer: async (id) => check(await supabase.from('customers').delete().eq('id', id)),
+  getCustomerSales: async (id) =>
+    check(
+      await supabase
+        .from('sales')
+        .select('*')
+        .eq('customer_id', id)
+        .order('sale_date', { ascending: false })
+        .limit(200)
+    ),
+  getCustomerPayments: async (id) =>
+    check(
+      await supabase
+        .from('payments')
+        .select('*')
+        .eq('customer_id', id)
+        .order('paid_at', { ascending: false })
+        .limit(200)
+    ),
+  recordPayment: async ({ customerId, amount, note = '' }) =>
+    check(
+      await supabase.rpc('record_payment', {
+        p_customer: customerId,
+        p_amount: amount,
+        p_note: note,
+      })
+    ),
 };

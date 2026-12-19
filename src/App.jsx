@@ -3,9 +3,10 @@ import { HashRouter, Routes, Route, Link } from 'react-router-dom';
 import { supabase } from './lib/supabaseClient';
 import Login from './pages/Login';
 import Billing from './pages/Billing';
-import Products from './pages/Products';
-import ImportProducts from './pages/ImportProducts';
 import Bills from './pages/Bills';
+import Products from './pages/Products';
+import Customers from './pages/Customers';
+import ImportProducts from './pages/ImportProducts';
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -29,6 +30,7 @@ export default function App() {
         <Link to="/">Billing</Link>
         <Link to="/bills">Bills</Link>
         <Link to="/products">Products</Link>
+        <Link to="/customers">Customers</Link>
         <Link to="/import">Import</Link>
         <span className="spacer" />
         <button className="secondary" onClick={() => supabase.auth.signOut()}>Logout</button>
@@ -37,6 +39,7 @@ export default function App() {
         <Route path="/" element={<Billing />} />
         <Route path="/bills" element={<Bills />} />
         <Route path="/products" element={<Products />} />
+        <Route path="/customers" element={<Customers />} />
         <Route path="/import" element={<ImportProducts />} />
       </Routes>
     </HashRouter>

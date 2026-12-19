@@ -40,8 +40,16 @@ function InvoiceBody({ sale, receipt, className = '' }) {
       <div className="inv-meta">
         <span>Bill No: <b>{sale.bill_no}</b></span>
         <span>{date}</span>
-        <span>Payment: {sale.payment_mode.toUpperCase()}</span>
+        <span>
+            Payment: {Number(sale.paid) === 0 && Number(sale.total) > 0 ? 'CREDIT' : sale.payment_mode.toUpperCase()}
+        </span>
       </div>
+      {sale.customers && (
+        <div className="inv-cust">
+            Customer: <b>{sale.customers.name}</b>
+            {sale.customers.phone ? ` · ${sale.customers.phone}` : ''}
+        </div>
+      )}
 
       <table className="inv-table">
         <thead>
@@ -66,6 +74,15 @@ function InvoiceBody({ sale, receipt, className = '' }) {
           <div><span>Discount</span><span>- {money(sale.discount)}</span></div>
         )}
         <div className="inv-grand"><span>TOTAL</span><span>{money(sale.total)}</span></div>
+        {Number(sale.paid) < Number(sale.total) && (
+            <>
+                <div><span>Paid</span><span>{money(sale.paid)}</span></div>
+                <div className="inv-due">
+                    <span>Balance due</span>
+                    <span>{money(Number(sale.total) - Number(sale.paid))}</span>
+                </div>
+            </>
+        )}
       </div>
 
       {gst.length > 0 && (

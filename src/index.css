@@ -84,3 +84,4 @@ button.big { width: 100%; padding: 14px; font-size: 17px; background: #16a34a; }
 .inv-cust { margin: 4px 0 8px; }
 .inv-due { display: flex; justify-content: space-between; font-weight: 700; padding: 2px 6px; }
 h4 { margin: 16px 0 6px; }
+.nav { flex-wrap: wrap; }

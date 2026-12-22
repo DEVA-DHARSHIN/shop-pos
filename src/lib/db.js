@@ -106,4 +106,37 @@ export const db = {
         p_note: note,
       })
     ),
+
+  // ---------- Purchases ----------
+  createPurchase: async ({ supplier, invoiceNo = '', items, updateBuy = true }) =>
+    check(
+      await supabase.rpc('create_purchase', {
+        p_supplier: supplier,
+        p_invoice_no: invoiceNo,
+        p_items: items,
+        p_update_buy: updateBuy,
+      })
+    ),
+  getPurchases: async ({ from, to } = {}) => {
+    let q = supabase
+      .from('purchases')
+      .select('*')
+      .order('purchase_date', { ascending: false })
+      .limit(500);
+    if (from) q = q.gte('purchase_date', from);
+    if (to) q = q.lte('purchase_date', to);
+    return check(await q);
+  },
+  getPurchase: async (id) =>
+    check(
+      await supabase
+        .from('purchases')
+        .select('*, purchase_items(*, products(name, part_no))')
+        .eq('id', id)
+        .single()
+    ),
+  getSuppliers: async () => {
+    const rows = check(await supabase.from('purchases').select('supplier'));
+    return [...new Set(rows.map((r) => r.supplier).filter(Boolean))].sort();
+  },
 };

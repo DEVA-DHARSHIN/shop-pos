@@ -6,6 +6,15 @@ const check = ({ data, error }) => {
 };
 
 const clean = (s) => s.replace(/[,()%*]/g, ' ').trim();
+const fetchAll = async (build) => {
+  const out = [];
+  for (let start = 0; ; start += 1000) {
+    const rows = check(await build().range(start, start + 999));
+    out.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  return out;
+};
 
 export const db = {
   // ---------- Products ----------
@@ -179,4 +188,65 @@ export const db = {
         .order('adj_date', { ascending: false })
         .limit(200)
     ),
+    // ---------- Reports ----------
+  getReportData: async ({ from, to }) => {
+    const [sales, returns, purchases, payments, products, customers] = await Promise.all([
+      fetchAll(() =>
+        supabase
+          .from('sales')
+          .select(
+            'id, bill_no, sale_date, subtotal, discount, gst_amount, total, paid, payment_mode, sale_items(name, qty, price, products(buy_price))'
+          )
+          .neq('status', 'cancelled')
+          .gte('sale_date', from)
+          .lte('sale_date', to)
+          .order('sale_date')
+          .order('id')
+      ),
+      fetchAll(() =>
+        supabase
+          .from('sale_returns')
+          .select(
+            'id, return_date, refund_amount, credit_adjust, cash_refund, refund_mode, restocked, sale_return_items(qty, products(buy_price))'
+          )
+          .gte('return_date', from)
+          .lte('return_date', to)
+          .order('return_date')
+          .order('id')
+      ),
+      fetchAll(() =>
+        supabase
+          .from('purchases')
+          .select('id, purchase_date, total')
+          .gte('purchase_date', from)
+          .lte('purchase_date', to)
+          .order('purchase_date')
+          .order('id')
+      ),
+      fetchAll(() =>
+        supabase
+          .from('payments')
+          .select('id, paid_at, amount')
+          .gte('paid_at', from)
+          .lte('paid_at', to)
+          .order('paid_at')
+          .order('id')
+      ),
+      fetchAll(() =>
+        supabase
+          .from('products')
+          .select('id, part_no, name, stock, buy_price, sell_price, low_stock_limit')
+          .order('id')
+      ),
+      fetchAll(() =>
+        supabase
+          .from('customers')
+          .select('id, name, phone, balance')
+          .gt('balance', 0)
+          .order('balance', { ascending: false })
+          .order('id')
+      ),
+    ]);
+    return { sales, returns, purchases, payments, products, customers };
+  },
 };

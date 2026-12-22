@@ -8,6 +8,7 @@ import Products from './pages/Products';
 import Purchases from './pages/Purchases';
 import Stock from './pages/Stock';
 import Customers from './pages/Customers';
+import Reports from './pages/Reports';
 import ImportProducts from './pages/ImportProducts';
 
 export default function App() {
@@ -35,6 +36,7 @@ export default function App() {
         <Link to="/purchases">Purchases</Link>
         <Link to="/stock">Stock</Link>
         <Link to="/customers">Customers</Link>
+        <Link to="/reports">Reports</Link>
         <Link to="/import">Import</Link>
         <span className="spacer" />
         <button className="secondary" onClick={() => supabase.auth.signOut()}>Logout</button>
@@ -46,6 +48,7 @@ export default function App() {
         <Route path="/purchases" element={<Purchases />} />
         <Route path="/stock" element={<Stock />} />
         <Route path="/customers" element={<Customers />} />
+        <Route path="/reports" element={<Reports />} />
         <Route path="/import" element={<ImportProducts />} />
       </Routes>
     </HashRouter>

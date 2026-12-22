@@ -139,4 +139,44 @@ export const db = {
     const rows = check(await supabase.from('purchases').select('supplier'));
     return [...new Set(rows.map((r) => r.supplier).filter(Boolean))].sort();
   },
+    // ---------- Cancel, returns, stock adjustment ----------
+  cancelSale: async ({ saleId, reason }) =>
+    check(await supabase.rpc('cancel_sale', { p_sale: saleId, p_reason: reason })),
+  createReturn: async ({ saleId, items, mode = 'cash', restock = true, note = '' }) =>
+    check(
+      await supabase.rpc('create_return', {
+        p_sale: saleId,
+        p_items: items,
+        p_mode: mode,
+        p_restock: restock,
+        p_note: note,
+      })
+    ),
+  getSaleReturns: async (saleId) =>
+    check(
+      await supabase
+        .from('sale_returns')
+        .select('*, sale_return_items(*)')
+        .eq('sale_id', saleId)
+        .order('return_date', { ascending: false })
+    ),
+  getProduct: async (id) =>
+    check(await supabase.from('products').select('*').eq('id', id).single()),
+  adjustStock: async ({ productId, change, reason, note = '' }) =>
+    check(
+      await supabase.rpc('adjust_stock', {
+        p_product: productId,
+        p_change: change,
+        p_reason: reason,
+        p_note: note,
+      })
+    ),
+  getAdjustments: async () =>
+    check(
+      await supabase
+        .from('stock_adjustments')
+        .select('*, products(name, part_no)')
+        .order('adj_date', { ascending: false })
+        .limit(200)
+    ),
 };

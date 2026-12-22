@@ -29,6 +29,7 @@ function InvoiceBody({ sale, receipt, className = '' }) {
 
   return (
     <div className={`invoice ${receipt ? 'receipt' : ''} ${className}`}>
+      {sale.status === 'cancelled' && <div className="inv-cancel">CANCELLED</div>}
       <div className="inv-head">
         <h2>{SHOP.name}</h2>
         <div>{SHOP.address}</div>

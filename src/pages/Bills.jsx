@@ -1,10 +1,11 @@
 import { useEffect, useState, useCallback } from 'react';
 import { db } from '../lib/db';
 import InvoiceView from '../components/InvoiceView';
+import SaleActions from '../components/SaleActions';
 
 const money = (n) =>
   '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in your local time
+const today = () => new Date().toLocaleDateString('en-CA');
 
 export default function Bills() {
   const [from, setFrom] = useState(today());
@@ -46,14 +47,24 @@ export default function Bills() {
     }
   };
 
-  const totalAmount = sales.reduce((s, x) => s + Number(x.total), 0);
+  const reloadSelected = async () => {
+    if (selected) setSelected(await db.getSale(selected.id));
+    await load();
+  };
+
+  const active = sales.filter((s) => s.status !== 'cancelled');
+  const cancelledCount = sales.length - active.length;
+  const totalAmount = active.reduce((s, x) => s + Number(x.total), 0);
 
   return (
     <div className="page">
       <h2>Bills</h2>
 
       {selected && (
-        <InvoiceView sale={selected} title={`Bill #${selected.bill_no}`} onClose={() => setSelected(null)} />
+        <>
+          <SaleActions sale={selected} onChanged={reloadSelected} />
+          <InvoiceView sale={selected} title={`Bill #${selected.bill_no}`} onClose={() => setSelected(null)} />
+        </>
       )}
 
       <div className="toolbar">
@@ -69,8 +80,9 @@ export default function Bills() {
       </div>
 
       <div className="cards">
-        <div className="stat"><span>Bills</span><b>{sales.length}</b></div>
-        <div className="stat"><span>Total sales</span><b>{money(totalAmount)}</b></div>
+        <div className="stat"><span>Bills (active)</span><b>{active.length}</b></div>
+        <div className="stat"><span>Total sales (before returns)</span><b>{money(totalAmount)}</b></div>
+        <div className="stat"><span>Cancelled</span><b>{cancelledCount}</b></div>
       </div>
 
       {error && <p className="error">{error}</p>}
@@ -83,22 +95,30 @@ export default function Bills() {
         <div className="table-wrap">
           <table>
             <thead>
-                <tr><th>Bill</th><th>Date & time</th><th>Customer</th><th>Payment</th><th>Total</th><th>Due</th><th></th></tr>
+              <tr><th>Bill</th><th>Date & time</th><th>Customer</th><th>Payment</th><th>Total</th><th>Due</th><th></th></tr>
             </thead>
             <tbody>
-              {sales.map((s) => (
-                <tr key={s.id}>
+              {sales.map((s) => {
+                const isCancelled = s.status === 'cancelled';
+                const due = Number(s.total) - Number(s.paid);
+                return (
+                  <tr key={s.id} className={isCancelled ? 'cancelled' : ''}>
                     <td>#{s.bill_no}</td>
                     <td>{new Date(s.sale_date).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
                     <td>{s.customers?.name || 'Walk-in'}</td>
-                    <td>{Number(s.paid) === 0 && Number(s.total) > 0 ? 'CREDIT' : s.payment_mode.toUpperCase()}</td>
-                    <td>{money(s.total)}</td>
-                    <td className={Number(s.total) > Number(s.paid) ? 'warn' : ''}>
-                     {Number(s.total) > Number(s.paid) ? money(Number(s.total) - Number(s.paid)) : '-'}
+                    <td>
+                      {isCancelled
+                        ? 'CANCELLED'
+                        : Number(s.paid) === 0 && Number(s.total) > 0
+                        ? 'CREDIT'
+                        : s.payment_mode.toUpperCase()}
                     </td>
-                    <td><button onClick={() => open(s.id)}>View / Print</button></td>
-                </tr>
-              ))}
+                    <td>{money(s.total)}</td>
+                    <td className={!isCancelled && due > 0 ? 'warn' : ''}>{!isCancelled && due > 0 ? money(due) : '-'}</td>
+                    <td><button onClick={() => open(s.id)}>Open</button></td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

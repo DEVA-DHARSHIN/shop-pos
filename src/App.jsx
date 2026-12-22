@@ -6,6 +6,7 @@ import Billing from './pages/Billing';
 import Bills from './pages/Bills';
 import Products from './pages/Products';
 import Purchases from './pages/Purchases';
+import Stock from './pages/Stock';
 import Customers from './pages/Customers';
 import ImportProducts from './pages/ImportProducts';
 
@@ -32,6 +33,7 @@ export default function App() {
         <Link to="/bills">Bills</Link>
         <Link to="/products">Products</Link>
         <Link to="/purchases">Purchases</Link>
+        <Link to="/stock">Stock</Link>
         <Link to="/customers">Customers</Link>
         <Link to="/import">Import</Link>
         <span className="spacer" />
@@ -42,6 +44,7 @@ export default function App() {
         <Route path="/bills" element={<Bills />} />
         <Route path="/products" element={<Products />} />
         <Route path="/purchases" element={<Purchases />} />
+        <Route path="/stock" element={<Stock />} />
         <Route path="/customers" element={<Customers />} />
         <Route path="/import" element={<ImportProducts />} />
       </Routes>

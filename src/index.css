@@ -85,3 +85,5 @@ button.big { width: 100%; padding: 14px; font-size: 17px; background: #16a34a; }
 .inv-due { display: flex; justify-content: space-between; font-weight: 700; padding: 2px 6px; }
 h4 { margin: 16px 0 6px; }
 .nav { flex-wrap: wrap; }
+tr.cancelled td { color: #999; }
+.inv-cancel { text-align: center; color: #b91c1c; border: 2px solid #b91c1c; font-weight: 700; font-size: 20px; padding: 4px; margin-bottom: 8px; }
